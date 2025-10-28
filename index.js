@@ -24,16 +24,39 @@ app.get('/api/hello', function (req, res) {
   res.json({ greeting: 'hello API' });
 });
 
-app.get("/api/whoami", (req, res) =>{
-  const ipaddress = req.ip;
-  const language = req.headers["accept-language"];
-  const software = req.headers["user-agent"];
+app.set('trust proxy', true); 
 
-  res.json({ipadress: ipaddress, 
-    language : language, 
-    software: software});
-})
+function extractIpAddress(ip) {
 
+  if (ip.startsWith('::ffff:')) {
+
+    return ip.substring(7);
+  }
+  
+  if (ip === '::1') {
+    return '127.0.0.1';
+  }
+
+  return ip;
+}
+
+app.get('/api/whoami', (req, res) => {
+ 
+  const rawIp = req.ip; 
+  
+  
+  const finalIp = extractIpAddress(rawIp); 
+  
+  
+  const language = req.headers['accept-language'];
+  const software = req.headers['user-agent'];
+
+  res.json({
+    ipaddress: finalIp, 
+    language: language,
+    software: software,
+  });
+});
 // listen for requests :)
 var listener = app.listen(process.env.PORT || 3000, function () {
   console.log('Your app is listening on port ' + listener.address().port);
